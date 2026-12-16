@@ -1,263 +1,92 @@
-<!DOCTYPE html>
-<html lang="pt-br">
+<!doctype html>
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Para Meu Amor</title>
-    
-    <meta name="theme-color" content="#1DB954">
-    <link rel="manifest" href="manifest.json">
-    
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Montserrat:wght@300;400;700&display=swap" rel="stylesheet">
-    
-    <style>
-        :root {
-            --spotify-green: #1DB954;
-            --spotify-black: #121212;
-            --spotify-gray: #b3b3b3;
-            --romantico-rosa: #ff4d6d;
-        }
-
-        body, html {
-            margin: 0; padding: 0;
-            font-family: 'Montserrat', sans-serif;
-            background-color: var(--spotify-black);
-            color: white;
-            overflow-x: hidden;
-            height: 100%;
-        }
-
-        .page {
-            display: none;
-            min-height: 100vh;
-            width: 100vw;
-            flex-direction: column;
-            align-items: center;
-            animation: fadeIn 0.6s ease-out;
-        }
-
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-
-        /* TELA 1 */
-        #page-welcome {
-            display: flex;
-            justify-content: center;
-            text-align: center;
-            background: linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.85)), url('foto-capa.jpg') center/cover;
-            padding: 20px;
-            box-sizing: border-box;
-        }
-
-        h1 { font-family: 'Dancing Script', cursive; font-size: 2.8rem; color: var(--romantico-rosa); }
-
-        /* TELA 2: PLAYER */
-        #page-main { padding: 20px; box-sizing: border-box; background: linear-gradient(to bottom, #331a1e 0%, var(--spotify-black) 45%); }
-        .spotify-container { width: 100%; max-width: 380px; }
-        .album-art { width: 100%; aspect-ratio: 1/1; background: url('foto-album.jpg') center/cover; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,0.6); }
-        
-        .track-details { margin: 25px 0 10px 0; }
-        .track-title { font-size: 1.6rem; font-weight: 700; }
-        .track-artist { color: var(--spotify-gray); font-size: 1rem; }
-
-        /* BARRA DE PROGRESSO CORRIGIDA */
-        .progress-area { width: 100%; margin-top: 25px; }
-        .progress-bar { height: 4px; background: rgba(255,255,255,0.1); border-radius: 2px; position: relative; }
-        #progress-inner { height: 100%; width: 0%; background: white; border-radius: 2px; position: relative; }
-        #progress-inner::after { content: ''; position: absolute; right: -5px; top: -4px; width: 12px; height: 12px; background: white; border-radius: 50%; }
-        
-        /* ALINHAMENTO DOS TEMPOS */
-        .time-stamps { 
-            display: flex; 
-            justify-content: space-between; /* Alinha esquerda e direita */
-            width: 100%;
-            font-size: 0.75rem; 
-            color: var(--spotify-gray); 
-            margin-top: 10px; 
-        }
-
-        .player-controls { display: flex; justify-content: space-between; align-items: center; margin: 25px 0; }
-        .play-btn { background: white; color: black; width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
-
-        /* CONTADOR */
-        .timer-title { text-align: center; font-size: 0.7rem; letter-spacing: 1.5px; color: var(--spotify-gray); margin-bottom: 15px; font-weight: 700; }
-        .timer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; margin-bottom: 10px; }
-        .time-box { background: rgba(255,255,255,0.05); padding: 12px 5px; border-radius: 8px; text-align: center; }
-        .time-box span { display: block; font-size: 1.2rem; font-weight: 700; }
-        .pop { color: var(--spotify-green); transform: scale(1.1); transition: 0.2s; }
-
-        .cta-text { text-align: center; margin: 40px 0 10px 0; color: var(--romantico-rosa); font-weight: 600; font-style: italic; font-size: 0.9rem; animation: pulse 2s infinite; }
-        @keyframes pulse { 0% { opacity: 0.7; } 50% { opacity: 1; } 100% { opacity: 0.7; } }
-
-        /* TELA 3: INSTAGRAM */
-        #page-message { background: #000; overflow-y: auto; }
-        .insta-header { width: 100%; padding: 12px 15px; display: flex; align-items: center; gap: 10px; border-bottom: 0.5px solid #262626; box-sizing: border-box; }
-        .profile-pic { width: 32px; height: 32px; border-radius: 50%; background: url('foto-perfil.jpg') center/cover; }
-        
-        .carousel-container { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; width: 100%; }
-        .carousel-container::-webkit-scrollbar { display: none; }
-        .carousel-item { min-width: 100%; scroll-snap-align: start; aspect-ratio: 4 / 5; overflow: hidden; }
-        .carousel-item img { width: 100%; height: 100%; object-fit: cover; }
-
-        .carousel-dots { display: flex; justify-content: center; gap: 4px; margin: 12px 0; }
-        .dot { width: 6px; height: 6px; background: #333; border-radius: 50%; }
-        .dot.active { background: #0095f6; }
-
-        .insta-footer { padding: 0 15px 40px 15px; width: 100%; box-sizing: border-box; }
-        .insta-icons { font-size: 1.3rem; display: flex; gap: 18px; margin: 10px 0; }
-        .fa-heart { color: #ed4956; }
-
-        .btn-spotify { background-color: var(--spotify-green); color: black; font-weight: 700; padding: 16px 35px; border-radius: 500px; border: none; width: 100%; cursor: pointer;}
-    </style>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Feliz aniversário, Débora</title>
+<meta name="claude:search" content="Site de aniversário para Débora. Um presente que se abre ao toque, motivos para amar em cartões e uma carta, em tons de ameixa e rosa.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;1,400&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbe9ee;--ink:#4a1636;--card:#fff;--rose:#b82f5f;--gold:#e5a93c;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#2a0d20;--ink:#fbe3ec;--card:#451733;--rose:#ff8fb1}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#2a0d20;--ink:#fbe3ec;--card:#451733;--rose:#ff8fb1}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.1rem/1.6 Nunito,sans-serif;text-align:center}
+main{max-width:32rem;margin:auto;padding:2rem 1.25rem}
+h1,h2{font-family:Fraunces,serif;line-height:1.1}
+h1{font-size:clamp(2.6rem,13vw,4.2rem);color:var(--rose);margin:.5rem 0}
+h2{margin-top:3.5rem}
+button{font:700 1.1rem Nunito,sans-serif;border:0;border-radius:2rem;padding:.9rem 1.6rem;background:var(--rose);color:var(--bg);cursor:pointer}
+#abrir{min-height:80vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1.5rem}
+#presente{font-size:7rem}
+#motivo{background:var(--card);border-radius:1.5rem;padding:2rem 1.25rem;min-height:6rem;display:grid;place-items:center;font:italic 1.4rem Fraunces,serif;margin-bottom:1rem}
+.carta{background:var(--card);border-top:6px solid var(--gold);padding:1.5rem;text-align:left}
+.c{position:fixed;top:-20px;pointer-events:none;animation:cai 3.5s linear forwards}
+@keyframes cai{to{transform:translateY(110vh) rotate(540deg)}}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.c{display:none}}
+.foto{width:100%;border-radius:12rem 12rem 1rem 1rem;border:5px solid var(--gold);box-sizing:border-box}
+.entra{animation:entra .6s ease}
+@keyframes entra{from{opacity:0;transform:translateX(60px) rotate(4deg) scale(.9)}}
+#tela{min-height:80vh;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1rem}
+#tela h2{margin:0 0 1rem}#resp button{margin:.3rem}
+#roda{width:17rem;height:17rem;border-radius:50%;position:relative;transition:transform 4s cubic-bezier(.15,.7,.1,1);background:conic-gradient(#b82f5f 0 60deg,#e5a93c 0 120deg,#6d2453 0 180deg,#b82f5f 0 240deg,#e5a93c 0 300deg,#6d2453 0)}
+#roda span{position:absolute;left:50%;top:50%;margin:-1.2rem;font-size:2rem;line-height:2.4rem;width:2.4rem}
+</style>
 </head>
 <body>
+<main>
+<section id="abrir">
+<div id="presente" aria-hidden="true">🎁</div>
+<p>Débora, tem uma surpresa para você.</p>
+<button id="b">Abrir presente</button>
+</section>
 
-    <section id="page-welcome" class="page" style="display: flex;">
-        <div style="max-width: 300px;">
-            <h1>Preparei um presente especial pra você...</h1>
-            <button class="btn-spotify" onclick="navigateTo('page-main')">ABRIR PRESENTE</button>
-            <div>
-                <h3>Não é muito, mas fiz de coração!</h3>
-            </div>
-        </div>
-    </section>
+<div id="festa" hidden>
+<h1>Feliz aniversário, Débora!</h1>
+<p>16 de dezembro é o dia em que o mundo ganhou você. São 27 anos deixando tudo mais bonito.</p>
 
-    <section id="page-main" class="page">
-        <div class="spotify-container">
-            <div class="album-art"></div>
-            <div class="track-details" style="text-align: center;">
-                <div class="track-title">Nossa Música ❤️</div>
-                <div class="track-artist">O som da nossa história</div>
-            </div>
+<img class="foto" alt="Nós dois juntos" src="foto.jpg">
 
-            <div class="progress-area">
-                <div class="progress-bar"><div id="progress-inner"></div></div>
-                <div class="time-stamps">
-                    <span id="currTime">0:00</span>
-                    <span id="durTime">--:--</span>
-                </div>
-            </div>
+<h2>Por que eu te amo</h2>
+<div id="motivo" aria-live="polite">Toque no botão para descobrir.</div>
+<button id="m">Ver um motivo</button>
 
-            <div class="player-controls">
-                <i class="fas fa-shuffle" style="color: var(--spotify-green)"></i>
-                <i class="fas fa-backward-step" style="font-size: 1.4rem;"></i>
-                <div class="play-btn" onclick="togglePlay()"><i id="playIcon" class="fas fa-pause"></i></div>
-                <i class="fas fa-forward-step" style="font-size: 1.4rem;"></i>
-                <i class="fas fa-repeat"></i>
-            </div>
+<h2>Uma carta para você</h2>
+<div class="carta">
+<p>Meu amor,</p>
+<p>Hoje eu quero celebrar você. Obrigado por dividir a vida comigo, pelos risos, pela paciência e por fazer de qualquer lugar um lar.</p>
+<p>Que este novo ano te traga saúde, alegria e tudo o que você sonha. E que eu esteja ao seu lado para ver cada conquista.</p>
+<p>Te amo muito. ❤️</p>
+</div>
+<p><button id="q">Abrir o quiz do casal</button></p>
+</div>
+<section id="tela" hidden></section>
+</main>
+<audio id="som" loop src="musica.mp3"></audio>
+<button id="p" hidden style="position:fixed;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));padding:.6rem .9rem" aria-label="Tocar ou pausar música">🎵</button>
+<script>
+const $=id=>document.getElementById(id);
+function confete(){for(let i=0;i<40;i++){const s=document.createElement('span');s.className='c';s.textContent=['❤️','🎉','✨','🌸'][i%4];s.style.left=Math.random()*95+'vw';s.style.animationDelay=Math.random()+'s';document.body.append(s);setTimeout(()=>s.remove(),5000)}}
+$('b').onclick=()=>{$('abrir').hidden=true;$('festa').hidden=false;scrollTo(0,0);confete();$('p').hidden=false;$('som').play().catch(()=>{})};
+$('p').onclick=()=>{const s=$('som');s.paused?s.play():s.pause()};
+const motivos=['Seu sorriso muda o meu dia.','Com você, até o silêncio é bom.','Você cuida de quem ama.','Seu abraço é o meu lugar favorito.','Você me faz querer ser melhor.','Sua risada é a minha música.','A vida fica mais leve do seu lado.','Eu escolheria você de novo, todos os dias.'];
+let n=0;
+$('m').onclick=()=>{$('motivo').textContent=motivos[n++%motivos.length];$('m').textContent='Ver outro motivo'};
 
-            <div class="timer-title">JUNTOS HÁ EXATAMENTE</div>
-            <div class="timer-grid">
-                <div class="time-box"><span id="years">0</span>anos</div>
-                <div class="time-box"><span id="months">0</span>meses</div>
-                <div class="time-box"><span id="days">0</span>dias</div>
-            </div>
-            <div class="timer-grid">
-                <div class="time-box"><span id="hours">0</span>hs</div>
-                <div class="time-box"><span id="mins">0</span>min</div>
-                <div class="time-box"><span id="secs">0</span>seg</div>
-            </div>
-
-            <p class="cta-text">Tenho uma última surpresa para você...</p>
-            <button class="btn-spotify" onclick="navigateTo('page-message')">VER MENSAGEM</button>
-        </div>
-        <audio id="mainAudio" src="sua-musica.mp3" loop></audio>
-    </section>
-
-    <section id="page-message" class="page">
-        <div class="insta-header">
-            <div class="profile-pic"></div>
-            <div style="font-weight: 700; font-size: 0.9rem;">nosso_amor_2018</div>
-        </div>
-
-        <div class="carousel-container" id="instaCarousel" onscroll="updateDots()">
-            <div class="carousel-item"><img src="foto1.jpg"></div>
-            <div class="carousel-item"><img src="foto2.jpg"></div>
-            <div class="carousel-item"><img src="foto3.jpg"></div>
-        </div>
-
-        <div class="carousel-dots">
-            <div class="dot active"></div>
-            <div class="dot"></div>
-            <div class="dot"></div>
-        </div>
-
-        <div class="insta-footer">
-            <div class="insta-icons">
-                <i class="fas fa-heart"></i>
-                <i class="far fa-comment"></i>
-                <i class="far fa-paper-plane"></i>
-            </div>
-            <div style="font-weight: 700; font-size: 0.85rem; margin-bottom: 8px;">Curtido por você e outras milhares de memórias</div>
-            <p style="font-size: 0.88rem; line-height: 1.6; margin-top: 0; color: #efefef;">
-                <span style="font-weight: 700;">nosso_amor_2018</span> 
-                Feliz Dia das Mulheres para a dona do meu sorriso! ❤️<br><br>
-                Desde aquele dia 30/01/2018, eu entendi que a felicidade não é um destino, mas sim quem caminha ao nosso lado. Olhar para essas fotos e ver o quanto construímos juntos me enche de orgulho e gratidão. <br><br>
-                Você é a mulher mais incrível que eu conheço: forte, gentil e dona de um brilho que ilumina até os meus dias mais cinzentos. Obrigado por me escolher todos os dias para dividir a vida. <br><br>
-                Que possamos somar muitos outros anos, meses e segundos nesse contador, sempre com esse mesmo amor que nos trouxe até aqui. Te amo infinitamente! 🌹✨
-            </p>
-            <button onclick="navigateTo('page-main')" style="background: none; color: #555; border: none; width: 100%; padding: 20px; font-size: 0.75rem; cursor: pointer; font-weight: 700;">← VOLTAR PARA NOSSA MÚSICA</button>
-        </div>
-    </section>
-
-    <script>
-        const audio = document.getElementById('mainAudio');
-        const startDate = new Date(2018, 0, 30, 0, 0, 0);
-
-        function navigateTo(id) {
-            document.querySelectorAll('.page').forEach(p => p.style.display = 'none');
-            document.getElementById(id).style.display = 'flex';
-            if(id === 'page-main') {
-                audio.play();
-                if(!window.timerInterval) window.timerInterval = setInterval(updateTimer, 1000);
-            }
-            window.scrollTo(0,0);
-        }
-
-        function togglePlay() {
-            const icon = document.getElementById('playIcon');
-            if (audio.paused) { audio.play(); icon.className = 'fas fa-pause'; }
-            else { audio.pause(); icon.className = 'fas fa-play'; }
-        }
-
-        audio.ontimeupdate = () => {
-            const pct = (audio.currentTime / audio.duration) * 100;
-            document.getElementById('progress-inner').style.width = pct + '%';
-            let mins = Math.floor(audio.currentTime / 60);
-            let secs = Math.floor(audio.currentTime % 60);
-            document.getElementById('currTime').innerText = `${mins}:${secs < 10 ? '0'+secs : secs}`;
-            if(!isNaN(audio.duration)) {
-                let dMins = Math.floor(audio.duration / 60);
-                let dSecs = Math.floor(audio.duration % 60);
-                document.getElementById('durTime').innerText = `${dMins}:${dSecs < 10 ? '0'+dSecs : dSecs}`;
-            }
-        };
-
-        function updateTimer() {
-            const now = new Date();
-            let years = now.getFullYear() - startDate.getFullYear();
-            let months = now.getMonth() - startDate.getMonth();
-            let days = now.getDate() - startDate.getDate();
-            if (months < 0 || (months === 0 && now.getDate() < startDate.getDate())) { years--; months += 12; }
-            if (days < 0) { const lastMonth = new Date(now.getFullYear(), now.getMonth(), 0); days += lastMonth.getDate(); months--; }
-            const res = { years, months, days, hours: now.getHours(), mins: now.getMinutes(), secs: now.getSeconds() };
-            for (let k in res) {
-                const el = document.getElementById(k);
-                if(el && el.innerText != res[k]) {
-                    el.innerText = res[k];
-                    el.classList.add('pop');
-                    setTimeout(() => el.classList.remove('pop'), 300);
-                }
-            }
-        }
-
-        function updateDots() {
-            const container = document.getElementById('instaCarousel');
-            const index = Math.round(container.scrollLeft / container.offsetWidth);
-            const dots = document.querySelectorAll('.dot');
-            dots.forEach((dot, i) => dot.classList.toggle('active', i === index));
-        }
-    </script>
+const P=['Quem disse “eu te amo” primeiro?','Quem tomou a iniciativa no começo do namoro?','Quem é mais ciumento?','Quem demora mais para se arrumar?','Quem pede desculpa primeiro depois de uma briga?','Quem é mais romântico?','Quem cozinha melhor?','Quem dorme primeiro durante o filme?','Quem esquece mais as datas importantes?','Quem é mais teimoso?'];
+const V=[['💋','Um beijo demorado'],['🤗','Um abraço apertado'],['🌙','Uma noite do casal'],['💆','Uma massagem'],['🍝','Um jantar especial'],['🎬','Um cinema em casa']];
+const T=$('tela');let k=0;
+function tela(html){T.innerHTML='<div class="entra">'+html+'</div>';scrollTo(0,0)}
+function pergunta(){if(k>=P.length)return roleta();tela('<h2>'+P[k]+'</h2><div id="resp"><button>Ele</button><button>Ela</button><button>Nenhum</button></div>');
+T.querySelectorAll('button').forEach(x=>x.onclick=()=>{k++;pergunta()})}
+function premio(i){$('res').textContent='Você ganhou: '+V[i][1]+' '+V[i][0]+' Tire um print e venha resgatar!';$('g').hidden=true}
+function roleta(){tela('<h2>Gire e ganhe seu vale</h2><div style="font-size:2rem">▼</div><div id="roda">'+V.map((v,i)=>{const a=(i*60+30)*Math.PI/180;return '<span style="transform:translate('+(Math.sin(a)*5.8)+'rem,'+(-Math.cos(a)*5.8)+'rem)">'+v[0]+'</span>'}).join('')+'</div><p id="res" aria-live="polite"></p><button id="g">Girar a roleta</button>');
+let s=null;try{s=localStorage.getItem('vale')}catch(e){}
+if(s!==null&&V[s]){$('roda').style.transform='rotate('+(330-s*60)+'deg)';return premio(s)}
+$('g').onclick=()=>{$('g').disabled=true;const i=Math.floor(Math.random()*6);try{localStorage.setItem('vale',i)}catch(e){}
+$('roda').style.transform='rotate('+(2160+330-i*60)+'deg)';setTimeout(()=>{premio(i);confete()},4100)}}
+$('q').onclick=()=>{$('festa').hidden=true;T.hidden=false;k=0;pergunta()};
+</script>
 </body>
-
 </html>
